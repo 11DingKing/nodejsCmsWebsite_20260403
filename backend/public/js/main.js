@@ -2,21 +2,25 @@ let currentBannerIndex = 0;
 let bannerCount = 0;
 let autoPlayTimer = null;
 
-const POSITION_MODES = ['preset', 'custom'];
-const PRESET_POSITIONS = [
-  'top-left',
-  'top-center',
-  'top-right',
-  'middle-left',
-  'center',
-  'middle-right',
-  'bottom-left',
-  'bottom-center',
-  'bottom-right'
-];
-const TEXT_ALIGNS = ['left', 'center', 'right'];
+let currentPage = 1;
+let hasMoreArticles = true;
+let isLoadingArticles = false;
 
-document.addEventListener('DOMContentLoaded', () => {
+const POSITION_MODES = ["preset", "custom"];
+const PRESET_POSITIONS = [
+  "top-left",
+  "top-center",
+  "top-right",
+  "middle-left",
+  "center",
+  "middle-right",
+  "bottom-left",
+  "bottom-center",
+  "bottom-right",
+];
+const TEXT_ALIGNS = ["left", "center", "right"];
+
+document.addEventListener("DOMContentLoaded", () => {
   loadBanners();
   loadArticles();
 });
@@ -27,15 +31,24 @@ function clampNumber(value, min, max, fallback) {
 }
 
 function isSafeImageUrl(url) {
-  if (typeof url !== 'string') return false;
+  if (typeof url !== "string") return false;
   const trimmed = url.trim();
-  return /^\/uploads\/[A-Za-z0-9._~/%-]+$/.test(trimmed) || /^https?:\/\/[^\s"'<>]+$/i.test(trimmed);
+  return (
+    /^\/uploads\/[A-Za-z0-9._~/%-]+$/.test(trimmed) ||
+    /^https?:\/\/[^\s"'<>]+$/i.test(trimmed)
+  );
 }
 
 function normalizeBannerPosition(banner) {
-  const position_mode = POSITION_MODES.includes(banner.position_mode) ? banner.position_mode : 'preset';
-  const preset_position = PRESET_POSITIONS.includes(banner.preset_position) ? banner.preset_position : 'center';
-  const text_align = TEXT_ALIGNS.includes(banner.text_align) ? banner.text_align : 'center';
+  const position_mode = POSITION_MODES.includes(banner.position_mode)
+    ? banner.position_mode
+    : "preset";
+  const preset_position = PRESET_POSITIONS.includes(banner.preset_position)
+    ? banner.preset_position
+    : "center";
+  const text_align = TEXT_ALIGNS.includes(banner.text_align)
+    ? banner.text_align
+    : "center";
 
   const custom_x = clampNumber(Number(banner.custom_x), 8, 92, 50);
   const custom_y = clampNumber(Number(banner.custom_y), 0, 100, 50);
@@ -45,32 +58,35 @@ function normalizeBannerPosition(banner) {
     preset_position,
     custom_x,
     custom_y,
-    text_align
+    text_align,
   };
 }
 
 function buildOverlayClass(position) {
-  const classes = ['banner-overlay', `banner-align-${position.text_align}`];
+  const classes = ["banner-overlay", `banner-align-${position.text_align}`];
 
-  if (position.position_mode === 'custom') {
-    classes.push('banner-overlay-custom');
+  if (position.position_mode === "custom") {
+    classes.push("banner-overlay-custom");
   } else {
-    classes.push('banner-overlay-preset', `banner-pos-${position.preset_position}`);
+    classes.push(
+      "banner-overlay-preset",
+      `banner-pos-${position.preset_position}`,
+    );
   }
 
-  return classes.join(' ');
+  return classes.join(" ");
 }
 
 function buildOverlayStyle(position) {
-  if (position.position_mode !== 'custom') {
-    return '';
+  if (position.position_mode !== "custom") {
+    return "";
   }
 
   return `--banner-custom-x:${position.custom_x}%; --banner-custom-y:${position.custom_y}%;`;
 }
 
 function createBannerImageHtml(url, title) {
-  const safeTitle = escapeHtml(title || 'banner');
+  const safeTitle = escapeHtml(title || "banner");
   if (!isSafeImageUrl(url)) {
     return `<div class="banner-image-fallback" aria-label="${safeTitle}"></div>`;
   }
@@ -80,14 +96,14 @@ function createBannerImageHtml(url, title) {
 
 async function loadBanners() {
   try {
-    const response = await fetch('/api/banners/enabled');
+    const response = await fetch("/api/banners/enabled");
     const result = await response.json();
 
     if (result.success && result.data.length > 0) {
       renderBanners(result.data);
       startAutoPlay();
     } else {
-      document.getElementById('bannerSection').innerHTML = `
+      document.getElementById("bannerSection").innerHTML = `
         <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
           <div style="text-align: center; color: white;">
             <h1 style="font-size: 3rem; margin-bottom: 1rem;">欢迎访问</h1>
@@ -97,14 +113,14 @@ async function loadBanners() {
       `;
     }
   } catch (error) {
-    console.error('加载 Banner 失败:', error);
+    console.error("加载 Banner 失败:", error);
   }
 }
 
 function renderBanners(banners) {
   bannerCount = banners.length;
-  const track = document.getElementById('bannerTrack');
-  const dots = document.getElementById('bannerDots');
+  const track = document.getElementById("bannerTrack");
+  const dots = document.getElementById("bannerDots");
 
   track.innerHTML = banners
     .map((banner) => {
@@ -115,26 +131,26 @@ function renderBanners(banners) {
       return `
         <div class="banner-slide">
           ${createBannerImageHtml(banner.image, banner.title)}
-          <div class="${overlayClass}" ${overlayStyle ? `style="${overlayStyle}"` : ''}>
+          <div class="${overlayClass}" ${overlayStyle ? `style="${overlayStyle}"` : ""}>
             <div class="banner-overlay-content">
               <h1 class="banner-title">${escapeHtml(banner.title)}</h1>
-              ${banner.subtitle ? `<p class="banner-subtitle">${escapeHtml(banner.subtitle)}</p>` : ''}
+              ${banner.subtitle ? `<p class="banner-subtitle">${escapeHtml(banner.subtitle)}</p>` : ""}
             </div>
           </div>
         </div>
       `;
     })
-    .join('');
+    .join("");
 
   dots.innerHTML = banners
     .map(
       (_, index) =>
-        `<div class="banner-dot ${index === 0 ? 'active' : ''}" onclick="goToBanner(${index})"></div>`
+        `<div class="banner-dot ${index === 0 ? "active" : ""}" onclick="goToBanner(${index})"></div>`,
     )
-    .join('');
+    .join("");
 
-  document.getElementById('bannerPrev').addEventListener('click', prevBanner);
-  document.getElementById('bannerNext').addEventListener('click', nextBanner);
+  document.getElementById("bannerPrev").addEventListener("click", prevBanner);
+  document.getElementById("bannerNext").addEventListener("click", nextBanner);
 }
 
 function goToBanner(index) {
@@ -156,12 +172,12 @@ function nextBanner() {
 }
 
 function updateBannerPosition() {
-  const track = document.getElementById('bannerTrack');
+  const track = document.getElementById("bannerTrack");
   track.style.transform = `translateX(-${currentBannerIndex * 100}%)`;
 
-  const dots = document.querySelectorAll('.banner-dot');
+  const dots = document.querySelectorAll(".banner-dot");
   dots.forEach((dot, index) => {
-    dot.classList.toggle('active', index === currentBannerIndex);
+    dot.classList.toggle("active", index === currentBannerIndex);
   });
 }
 
@@ -177,15 +193,28 @@ function resetAutoPlay() {
   startAutoPlay();
 }
 
-async function loadArticles() {
+async function loadArticles(append = false) {
+  if (isLoadingArticles) return;
+  isLoadingArticles = true;
+
+  const loadMoreBtn = document.getElementById("loadMoreBtn");
+  if (loadMoreBtn) {
+    loadMoreBtn.textContent = "加载中...";
+    loadMoreBtn.disabled = true;
+  }
+
   try {
-    const response = await fetch('/api/articles');
+    const response = await fetch(
+      `/api/articles?page=${currentPage}&pageSize=10`,
+    );
     const result = await response.json();
 
-    if (result.success && result.data.length > 0) {
-      renderArticles(result.data);
-    } else {
-      document.getElementById('articlesGrid').innerHTML = `
+    if (result.success && result.data.articles.length > 0) {
+      renderArticles(result.data.articles, append);
+      hasMoreArticles = result.data.pagination.hasMore;
+      updateLoadMoreButton();
+    } else if (!append) {
+      document.getElementById("articlesGrid").innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
@@ -194,17 +223,42 @@ async function loadArticles() {
           <p>暂无文章</p>
         </div>
       `;
+      hasMoreArticles = false;
+      updateLoadMoreButton();
     }
   } catch (error) {
-    console.error('加载文章失败:', error);
+    console.error("加载文章失败:", error);
+  } finally {
+    isLoadingArticles = false;
+    if (loadMoreBtn) {
+      loadMoreBtn.textContent = "加载更多";
+      loadMoreBtn.disabled = false;
+    }
   }
 }
 
-function renderArticles(articles) {
-  const grid = document.getElementById('articlesGrid');
-  grid.innerHTML = articles
+function updateLoadMoreButton() {
+  const loadMoreBtn = document.getElementById("loadMoreBtn");
+  if (!loadMoreBtn) return;
+
+  if (hasMoreArticles) {
+    loadMoreBtn.style.display = "block";
+  } else {
+    loadMoreBtn.style.display = "none";
+  }
+}
+
+function loadMoreArticles() {
+  if (!hasMoreArticles || isLoadingArticles) return;
+  currentPage++;
+  loadArticles(true);
+}
+
+function renderArticles(articles, append = false) {
+  const grid = document.getElementById("articlesGrid");
+  const html = articles
     .map((article) => {
-      const excerpt = stripHtml(article.content || '').substring(0, 100);
+      const excerpt = stripHtml(article.content || "").substring(0, 100);
       const cardImage = getArticleCoverImage(article);
 
       return `
@@ -229,19 +283,25 @@ function renderArticles(articles) {
         </div>
       `;
     })
-    .join('');
+    .join("");
+
+  if (append) {
+    grid.insertAdjacentHTML("beforeend", html);
+  } else {
+    grid.innerHTML = html;
+  }
 }
 
 function escapeHtml(text) {
-  const div = document.createElement('div');
+  const div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
 }
 
 function stripHtml(html) {
-  const div = document.createElement('div');
+  const div = document.createElement("div");
   div.innerHTML = html;
-  return div.textContent || div.innerText || '';
+  return div.textContent || div.innerText || "";
 }
 
 function extractFirstImage(html) {
@@ -255,16 +315,16 @@ function getArticleCoverImage(article) {
   if (isSafeImageUrl(article.cover_image)) {
     return article.cover_image.trim();
   }
-  return extractFirstImage(article.content || '');
+  return extractFirstImage(article.content || "");
 }
 
 function formatDate(dateStr) {
-  if (!dateStr) return '';
+  if (!dateStr) return "";
   const date = new Date(dateStr);
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
   return `${year}-${month}-${day} ${hours}:${minutes}`;
 }

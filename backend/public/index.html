@@ -1,60 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>官网首页</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <!-- Header -->
-  <header class="header">
-    <div class="header-inner">
-      <a href="/" class="logo">Brand</a>
-      <nav class="nav-links">
-        <a href="/">首页</a>
-        <a href="/admin">管理</a>
-      </nav>
-    </div>
-  </header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>官网首页</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <a href="/" class="logo">Brand</a>
+        <nav class="nav-links">
+          <a href="/">首页</a>
+          <a href="/admin">管理</a>
+        </nav>
+      </div>
+    </header>
 
-  <!-- Banner Section -->
-  <section class="banner-section" id="bannerSection">
-    <div class="banner-track" id="bannerTrack">
-      <!-- Banners will be loaded here -->
-    </div>
-    <button class="banner-btn banner-btn-prev" id="bannerPrev">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M15 18l-6-6 6-6"/>
-      </svg>
-    </button>
-    <button class="banner-btn banner-btn-next" id="bannerNext">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M9 18l6-6-6-6"/>
-      </svg>
-    </button>
-    <div class="banner-dots" id="bannerDots"></div>
-  </section>
+    <!-- Banner Section -->
+    <section class="banner-section" id="bannerSection">
+      <div class="banner-track" id="bannerTrack">
+        <!-- Banners will be loaded here -->
+      </div>
+      <button class="banner-btn banner-btn-prev" id="bannerPrev">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <button class="banner-btn banner-btn-next" id="bannerNext">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+      <div class="banner-dots" id="bannerDots"></div>
+    </section>
 
-  <!-- Articles Section -->
-  <section class="articles-section">
-    <div class="section-header">
-      <h2 class="section-title">最新文章</h2>
-      <p class="section-desc">探索我们的精彩内容</p>
-    </div>
-    <div class="articles-grid" id="articlesGrid">
-      <!-- Articles will be loaded here -->
-    </div>
-  </section>
+    <!-- Articles Section -->
+    <section class="articles-section">
+      <div class="section-header">
+        <h2 class="section-title">最新文章</h2>
+        <p class="section-desc">探索我们的精彩内容</p>
+      </div>
+      <div class="articles-grid" id="articlesGrid">
+        <!-- Articles will be loaded here -->
+      </div>
+      <div class="load-more-container">
+        <button
+          class="load-more-btn"
+          id="loadMoreBtn"
+          onclick="loadMoreArticles()"
+        >
+          加载更多
+        </button>
+      </div>
+    </section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p class="footer-text">© 2026 Brand. All rights reserved.</p>
-  </footer>
+    <!-- Footer -->
+    <footer class="footer">
+      <p class="footer-text">© 2026 Brand. All rights reserved.</p>
+    </footer>
 
-  <script src="/js/main.js"></script>
-</body>
+    <script src="/js/main.js"></script>
+  </body>
 </html>

@@ -70,10 +70,36 @@ function getBeijingTime() {
 
 router.get('/', (req, res) => {
   try {
+    const page = parseInt(req.query.page) || 1;
+    const pageSize = parseInt(req.query.pageSize) || 10;
+    const offset = (page - 1) * pageSize;
+
+    const countStmt = db.prepare('SELECT COUNT(*) as total FROM articles');
+    const countResult = countStmt.get();
+    const total = countResult.total;
+
     const articles = db
-      .prepare('SELECT id, title, cover_image, content, sort_order, created_at, updated_at FROM articles ORDER BY sort_order ASC, id DESC')
-      .all();
-    res.json({ success: true, data: articles });
+      .prepare(
+        'SELECT id, title, cover_image, content, sort_order, created_at, updated_at FROM articles ORDER BY sort_order ASC, id DESC LIMIT ? OFFSET ?'
+      )
+      .all(pageSize, offset);
+
+    const totalPages = Math.ceil(total / pageSize);
+    const hasMore = page < totalPages;
+
+    res.json({
+      success: true,
+      data: {
+        articles,
+        pagination: {
+          page,
+          pageSize,
+          total,
+          totalPages,
+          hasMore
+        }
+      }
+    });
   } catch (err) {
     logger.error('获取文章列表失败:', err.message);
     res.status(500).json({ success: false, message: '获取数据失败' });
